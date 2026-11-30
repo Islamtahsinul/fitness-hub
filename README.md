@@ -1,13 +1,45 @@
 # Fitness Hub
 
-A private, self-hosted training hub and guide for getting back to training after an arm injury. It's written for an experienced lifter returning after a fracture (for example a forearm fracture, possibly with surgical plates). Your fracture clinic and physio set the pace: each clearance you record unlocks the next exercises and phases, never before.
-
-It's a small Python server and a plain JavaScript app with no build step and no dependencies. It runs on your own computer or home server. Nothing is sent anywhere: no accounts, no cloud, no analytics, no third-party requests.
+**A training diary and guide for getting back to the gym safely after a broken arm.** It plans each day's workout, checks how you feel each morning, and only unlocks harder exercises once your clinic or physio has cleared you.
 
 > **Medical disclaimer: this is not medical advice.**
 > Fitness Hub is a training diary and a general-information guide. It doesn't diagnose, treat or replace professional care. Always follow your fracture clinic, physio and doctor; where the hub and your clinician differ, your clinician wins. The content is general information written for adults and may not suit your injury, your surgery or your health. If a red flag appears (worsening pain, new swelling, numbness, a pale or cold hand, a fall on the arm and so on), stop and contact your fracture clinic or NHS 111. In an emergency, call 999 (or your local emergency number). You use the hub at your own risk.
 
-## Features
+![Fitness Hub's Today page: the day's strength session, a green "train as planned" readiness check and a countdown to the next fracture clinic appointment](docs/images/hero.png)
+
+## What is it?
+
+Fitness Hub is for people who already know how to train and are coming back after an arm fracture (for example a broken forearm, possibly with surgical plates). It runs on your own computer, like a private website that only you can open. You record what your clinic has cleared, and everything above that level stays locked. Nothing is sent anywhere: there are no accounts, no cloud and no adverts.
+
+## What it looks like
+
+![The programme page: a timeline of training phases, each waiting for the next clearance from your clinic](docs/images/programme-gates.png)
+
+*The programme: each phase waits until your clinic clears the next level.*
+
+![The exercise library: cards with sets, reps and notes, some marked as needing a clearance first](docs/images/exercise-library.png)
+
+*The exercise library: how to do each exercise, and which ones are still locked for your arm.*
+
+The screenshots use made-up example data.
+
+## How to try it (Windows, no coding needed)
+
+1. Install Python (it's free) from [python.org/downloads](https://www.python.org/downloads/). During set-up, tick **Add python.exe to PATH**.
+2. At the top of this page, click the green **Code** button, then **Download ZIP**. Unzip the folder somewhere easy to find, such as Documents.
+3. Open the folder and double-click `start_hub.bat`. A black window opens, then your browser shows the hub at http://127.0.0.1:8642/.
+4. A short welcome asks for your details (used only for the calorie and heart-rate formulas), your start date and what your clinic has cleared so far.
+5. To stop, close the black window. Everything is already saved in the `data` folder inside the hub's folder.
+
+Want to look around first? While the hub is running, open http://127.0.0.1:8642/?fixtures=1 to see it with sample data (nothing is saved in that mode). On a Mac or Linux, see [Quick start](#quick-start) below.
+
+---
+
+## Technical details
+
+Fitness Hub is a small Python server (standard library only) and a plain JavaScript app with no build step and no dependencies. It runs on your own computer or a home server. Your fracture clinic and physio set the pace: each clearance you record unlocks the next exercises and phases, never before. Nothing is sent anywhere: no accounts, no cloud, no analytics, no third-party requests.
+
+### Features
 
 - **Clearance gates.** Five cumulative levels, from "Available now" (nothing goes through the injured arm) to "Full clearance". Exercises, phases and add-ons above your recorded clearance stay locked everywhere, and recording one always asks you to confirm.
 - **Daily readiness.** A morning check-in (sleep, resting heart rate, energy, soreness, arm pain and red flags) gives a green, amber or red day. Amber halves the sets and holds the loads; red stops training and points you to your clinic.
@@ -22,9 +54,7 @@ It's a small Python server and a plain JavaScript app with no build step and no 
 - **Your data stays yours.** One JSON file, saved as you type, with automatic backups, JSON export and import, CSV export, conflict-safe saving across tabs and devices, and a data check for typing slips.
 - **Fasting periods (optional).** For example Ramadan, other religious fasts or planned fasting: those days switch to easy-day mode automatically.
 
-There are no screenshots in this repository: see the app. To explore it with sample data, open `http://127.0.0.1:8642/?fixtures=1` (nothing is saved in that mode).
-
-## Quick start
+### Quick start
 
 You need **Python 3.10 or newer** and a current browser (Edge, Chrome or Firefox). Nothing else is installed.
 
@@ -40,7 +70,7 @@ Stop it with `Ctrl+C`. `python3 server.py --check` checks the settings and folde
 
 The first time, a short welcome asks for your details (used only for the formulas), your start date, what your clinic has cleared so far and the safety rules. Your programme always starts on a Monday; until you choose a date, it counts from the next Monday.
 
-## Your data
+### Your data
 
 - Everything lives in `data/data.json`, next to `server.py`. It's created on first run and is never served.
 - Backups go to `data/backups/`: a daily copy on the first save of each day, an automatic copy before any save that would remove many records, and manual ones from **Settings → Back up now**.
@@ -49,7 +79,7 @@ The first time, a short welcome asks for your details (used only for the formula
 - The data format is described in [`SPEC-DATA.md`](SPEC-DATA.md).
 - If you choose to share an export (for example with an AI assistant), you're sharing your health data with that service.
 
-## Security model
+### Security model
 
 The hub has no login. **Where it listens is the security boundary**, and it refuses to start if that would be widened.
 
@@ -61,7 +91,7 @@ The hub has no login. **Where it listens is the security boundary**, and it refu
 
 Never expose the hub with a wider bind, a port forward or a public reverse proxy. The details are in the `server.py` docstring and [`deploy/CODEX_HOSTING_GUIDE.md`](deploy/CODEX_HOSTING_GUIDE.md).
 
-### Settings
+#### Settings
 
 | Variable | Default | Notes |
 |---|---|---|
@@ -72,7 +102,7 @@ Never expose the hub with a wider bind, a port forward or a public reverse proxy
 | `FITNESS_HUB_DATA_DIR` | `./data` | Where the data and backups live (the tests use a temporary folder). |
 | `FITNESS_HUB_LOG_LEVEL` | `info` | `debug`, `info`, `warning` or `error`. |
 
-## Deploying to a home server
+### Deploying to a home server
 
 [`deploy/`](deploy/) moves the hub to an Ubuntu server as a systemd user service on a private Unix socket. It contains the bundle builder, install, verify, update (with rollback) and backup scripts, and SSH-tunnel launchers for Windows and Linux.
 
@@ -81,7 +111,7 @@ Never expose the hub with a wider bind, a port forward or a public reverse proxy
 
 `python deploy/make_bundle.py` runs every check and test on a temporary copy of what it will ship, and refuses to build `fitness-hub.zip` if anything fails.
 
-## Running the tests
+### Running the tests
 
 Run these from the repository root. You need Node.js 18 or newer for the JavaScript suites.
 
@@ -95,7 +125,7 @@ python deploy/check_imports.py  # every ES-module import under public/js resolve
 
 `test_server.py` starts its own servers on free ports or temporary sockets, with temporary data folders. It never uses port 8642 or `data/`. Tests that need Linux are skipped on Windows. The sample files in `public/dev-fixtures/` are generated by `python tests/make_fixtures.py`.
 
-## Project layout
+### Project layout
 
 ```
 fitness-hub/
